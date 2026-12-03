@@ -4,23 +4,200 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pobruszę</title>
+    <meta name="description" content="Daj, ać ja pobruszę, a ty poczywaj. Automating human labour since 1270.">
+    <meta name="theme-color" content="#2d4b6c">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232d4b6c'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23f2ede1'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%232d4b6c'/%3E%3Ccircle cx='16' cy='8.5' r='2' fill='%23e3b455'/%3E%3C/svg%3E">
+    <link rel="preload" href="fonts/grenze-gotisch-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/grenze-gotisch-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
     <style>
+        @font-face {
+            font-family: "Grenze Gotisch";
+            src: url("fonts/grenze-gotisch-latin-ext.woff2") format("woff2");
+            font-weight: 100 900;
+            font-display: swap;
+            unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+        }
+        @font-face {
+            font-family: "Grenze Gotisch";
+            src: url("fonts/grenze-gotisch-latin.woff2") format("woff2");
+            font-weight: 100 900;
+            font-display: swap;
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+        }
+        @font-face {
+            font-family: "Instrument Sans";
+            src: url("fonts/instrument-sans-latin.woff2") format("woff2");
+            font-weight: 400 700;
+            font-display: swap;
+        }
+
+        /* Woad for the field, flour for the words, rye for the one warm note. */
+        :root {
+            --woad: #2d4b6c;
+            --stone: #36587c;
+            --furrow: #284461;
+            --flour: #f2ede1;
+            --rye: #e3b455;
+            --edge: clamp(1.5rem, 5.5vw, 5.5rem);
+        }
+
+        html {
+            background: var(--woad);
+        }
+
         body {
-            background: #111;
-            color: #e5d4ac;
-            display: grid;
-            place-items: center;
-            min-height: 100vh;
             margin: 0;
-            text-align: center;
-            font-family: Georgia, serif;
+            min-height: 100vh;
+            min-height: 100svh;
+            color: var(--flour);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection {
+            background: var(--rye);
+            color: var(--woad);
+        }
+
+        main {
+            position: relative;
+            padding: var(--edge);
+        }
+
+        h1 {
+            margin: 0;
+            font-family: "Grenze Gotisch", Georgia, serif;
+            font-weight: 500;
+            font-size: clamp(2.25rem, 1rem + 6.6vw, 8rem);
+            line-height: 0.98;
+        }
+
+        h1 span {
+            display: block;
+        }
+
+        p {
+            margin: 1.6em 0 0;
+            font-family: "Instrument Sans", system-ui, sans-serif;
+            font-weight: 500;
+            font-size: clamp(1.0625rem, 0.9rem + 0.7vw, 1.5rem);
+            line-height: 1.4;
+            text-wrap: balance;
+            color: var(--rye);
+        }
+
+        /* The quern sits behind the text and runs off the bottom-right corner. */
+        .stage {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .quern {
+            --d: max(124vh, 60vw);
+            position: absolute;
+            right: calc(var(--d) * -0.3);
+            bottom: calc(var(--d) * -0.36);
+            width: var(--d);
+            aspect-ratio: 1;
+        }
+
+        .quern svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .runner {
+            animation: grind 70s linear infinite;
+        }
+
+        .stone {
+            fill: var(--stone);
+        }
+
+        .furrows {
+            fill: none;
+            stroke: var(--furrow);
+            stroke-width: 10;
+            stroke-linecap: round;
+        }
+
+        .eye {
+            fill: var(--woad);
+        }
+
+        .handle {
+            fill: var(--rye);
+        }
+
+        @keyframes grind {
+            to {
+                transform: rotate(1turn);
+            }
+        }
+
+        @media (max-aspect-ratio: 1/1) {
+            .quern {
+                --d: min(150vw, 85vh);
+                right: calc(var(--d) * -0.3);
+                bottom: calc(var(--d) * -0.24);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .runner {
+                animation: none;
+            }
         }
     </style>
 </head>
 <body>
+    <div class="stage" aria-hidden="true">
+        <div class="quern">
+            <!-- Flour spilling from under the stone. Kept still, so the filter is painted once.
+                 The colour matrix hard-codes the flour colour (0.95 0.93 0.88 = --flour). -->
+            <svg viewBox="-620 -620 1240 1240">
+                <defs>
+                    <radialGradient id="spill" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="620">
+                        <stop offset="0.8" stop-color="#fff"/>
+                        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                    </radialGradient>
+                    <filter id="dust" x="-620" y="-620" width="1240" height="1240" filterUnits="userSpaceOnUse">
+                        <feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="2" seed="1270"/>
+                        <feColorMatrix values="0 0 0 0 0.95  0 0 0 0 0.93  0 0 0 0 0.88  0 0 0 11 -6.4"/>
+                        <feComposite in2="SourceGraphic" operator="in"/>
+                    </filter>
+                </defs>
+                <circle r="620" fill="url(#spill)" filter="url(#dust)"/>
+            </svg>
+            <!-- The runner stone, seen from above: dressed furrows, the eye, and the handle. -->
+            <svg class="runner" viewBox="-620 -620 1240 1240">
+                <defs>
+                    <path id="harp" d="M36 60H432M52 112H421M124 164H404M195 216H379M267 268H344"/>
+                </defs>
+                <circle class="stone" r="500"/>
+                <g class="furrows">
+                    <use href="#harp"/>
+                    <use href="#harp" transform="rotate(36)"/>
+                    <use href="#harp" transform="rotate(72)"/>
+                    <use href="#harp" transform="rotate(108)"/>
+                    <use href="#harp" transform="rotate(144)"/>
+                    <use href="#harp" transform="rotate(180)"/>
+                    <use href="#harp" transform="rotate(216)"/>
+                    <use href="#harp" transform="rotate(252)"/>
+                    <use href="#harp" transform="rotate(288)"/>
+                    <use href="#harp" transform="rotate(324)"/>
+                </g>
+                <circle class="eye" r="62"/>
+                <circle class="handle" cx="-331" cy="-331" r="21"/>
+            </svg>
+        </div>
+    </div>
     <main>
-        <h1>Daj, ać ja pobruszę, a ty poczywaj.</h1>
-        <p>Automating human labour since 1270.</p>
+        <h1><span>Daj, ać ja pobruszę,</span> <span>a ty poczywaj.</span></h1>
+        <p lang="en">Automating human labour since 1270.</p>
     </main>
 </body>
 </html>
